@@ -1,0 +1,20 @@
+T2F88 002:746.549   SEGGER J-Link V7.22b Log File
+T2F88 002:746.879   DLL Compiled: Jun 17 2021 17:22:49
+T2F88 002:746.898   Logging started @ 2025-09-04 07:42
+T2F88 002:746.913 - 2746.921ms
+T2F88 002:746.935 JLINK_SetWarnOutHandler(...)
+T2F88 002:746.954 - 0.026ms
+T2F88 002:746.970 JLINK_OpenEx(...)
+T2F88 002:750.375   
+  ***** Error: 
+T2F88 002:750.416   Cannot connect to J-Link.
+T2F88 002:801.553 - 54.614ms returns "Cannot connect to J-Link."
+T2F88 002:802.136 
+  ***** 
+T2F88 002:802.181 API Error: API JLINK_GetHardwareVersion function called before JLINKARM_Open()
+T2F88 002:802.206 JLINK_GetHardwareVersion()
+T2F88 002:821.122 - 18.946ms
+T2F88 003:810.187 JLINK_Close()
+T2F88 003:810.334 - 0.158ms
+T2F88 003:810.353   
+T2F88 003:810.367   Closed
