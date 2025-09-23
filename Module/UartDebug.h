@@ -11,11 +11,10 @@ Copyright:
 #define _UARTDEBUG_H
 
 #include "app.h"
-#include "hw_types.h"
 
 
 #define     cDebugUartEn            0
-#define     cDataBufEn              1
+#define     cDataBufEn              0
 
 /*#if cDebugUartEn == 0
 typedef    uint16_t   uint8_t;
@@ -84,29 +83,46 @@ typedef    uint16_t   uint8_t;//typedef    unsigned char   uint8_t;
 #define mSciCDisableTxInt()         LL_USART_DisableIT_TC(USART3)
 
 
-#define SCIA_RX_RDY_STATUS          SciaRegs.SCIRXST.bit.RXRDY
-#define SCIB_RX_RDY_STATUS          ScibRegs.SCIRXST.bit.RXRDY
-#define SCIC_RX_RDY_STATUS          ScicRegs.SCIRXST.bit.RXRDY
+#define SCIA_RX_RDY_STATUS          LL_USART_IsActiveFlag_RXNE(USART1)
+#define SCIB_RX_RDY_STATUS          LL_USART_IsActiveFlag_RXNE(USART2)
+#define SCIC_RX_RDY_STATUS          LL_USART_IsActiveFlag_RXNE(USART3)
 
-#define SCIA_TX_RDY_STATUS          SciaRegs.SCICTL2.bit.TXRDY
-#define SCIB_TX_RDY_STATUS          ScibRegs.SCICTL2.bit.TXRDY
-#define SCIC_TX_RDY_STATUS          ScicRegs.SCICTL2.bit.TXRDY
+#define SCIA_TX_RDY_STATUS          LL_USART_IsActiveFlag_TC(USART1)
+#define SCIB_TX_RDY_STATUS          LL_USART_IsActiveFlag_TC(USART2)
+#define SCIC_TX_RDY_STATUS          LL_USART_IsActiveFlag_TC(USART3)
 
-#define SCIA_RX_ERR_STATUS          SciaRegs.SCIRXST.bit.RXERROR
-#define SCIB_RX_ERR_STATUS          ScibRegs.SCIRXST.bit.RXERROR
-#define SCIC_RX_ERR_STATUS          ScicRegs.SCIRXST.bit.RXERROR
-#define SCIA_TX_EMP_STATUS          SciaRegs.SCICTL2.bit.TXEMPTY
-#define SCIB_TX_EMP_STATUS          ScibRegs.SCICTL2.bit.TXEMPTY
-#define SCIC_TX_EMP_STATUS          ScicRegs.SCICTL2.bit.TXEMPTY
+#define SCIA_RX_ERR_STATUS          LL_USART_IsActiveFlag_ORE(USART1)
+#define SCIB_RX_ERR_STATUS          LL_USART_IsActiveFlag_ORE(USART2)
+#define SCIC_RX_ERR_STATUS          LL_USART_IsActiveFlag_ORE(USART3)
+#define SCIA_TX_EMP_STATUS          LL_USART_IsActiveFlag_ORE(USART1)
+#define SCIB_TX_EMP_STATUS          LL_USART_IsActiveFlag_ORE(USART2)
+#define SCIC_TX_EMP_STATUS          LL_USART_IsActiveFlag_ORE(USART3)
 
 
-#define SCIA_RX_DATA                SciaRegs.SCIRXBUF.bit.SAR
-#define SCIB_RX_DATA                ScibRegs.SCIRXBUF.bit.SAR
-#define SCIC_RX_DATA                ScicRegs.SCIRXBUF.bit.SAR
+#define SCIA_RX_DATA                LL_USART_ReceiveData8(USART1)
+#define SCIB_RX_DATA                LL_USART_ReceiveData8(USART2)
+#define SCIC_RX_DATA                LL_USART_ReceiveData8(USART3)
 
-#define mSciATxData(x)              SciaRegs.SCITXBUF.bit.TXDT=x
-#define mSciBTxData(x)              ScibRegs.SCITXBUF.bit.TXDT=x
-#define mSciCTxData(x)              ScicRegs.SCITXBUF.bit.TXDT=x
+#define mSciATxData(x)              USART1->TDR = x
+#define mSciBTxData(x)              USART2->TDR = x
+#define mSciCTxData(x)              USART3->TDR = x
+
+#define SCIA_TXINT_EN()       mSciAEnableTxInt()           
+#define SCIA_TXINT_DIS()      mSciADisableTxInt()    
+#define SCIB_TXINT_EN()       mSciBEnableTxInt()    
+#define SCIB_TXINT_DIS()      mSciBDisableTxInt()   
+#define SCIC_TXINT_EN()       mSciCEnableTxInt()      
+#define SCIC_TXINT_DIS()      mSciCDisableTxInt()        
+
+
+#define  m485_RX1_EN()       {GPIOA->BSRR |= LL_GPIO_PIN_11;}
+#define  m485_TX1_EN()       {GPIOA->BRR |= LL_GPIO_PIN_11;}       
+
+#define  m485_RX2_EN()       {GPIOA->BSRR |= LL_GPIO_PIN_0;}        
+#define  m485_TX2_EN()       {GPIOA->BRR |= LL_GPIO_PIN_0;}        
+
+#define  m485_RX3_EN()               
+#define  m485_TX3_EN()             
 
 
 typedef	struct{

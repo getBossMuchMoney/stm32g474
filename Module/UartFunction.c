@@ -6,11 +6,8 @@
  */
 #include "App.h"
 #include "ModbusRtu.h"
-#include "F28x_Project.h"
-#include "Gpio_User.h"
 #include "RTOS_APP.h"
 #include "RTOS_Define.h"
-#include "Sci_User.h"
 #include "string.h"
 #include "UartFunction.h"
 #include "UartDebug.h"
@@ -22,13 +19,18 @@ QUEUE       UartRX_QList[SCI_NUM];
 uint8_t *pRxBuffer[SCI_NUM];
 uint8_t u8BinaryMode,u8SendHighHalfByte,u8Word_H,u8Word_L= 0;
 
+TX_QUEUE Uart2TxQueue = {.head = 0,
+	                       .tail = 0,
+	                       .length = 0,
+};	
+
 SCI_TIM sci_tim = {
     .timer_a = 0,
     .timer_b = 0,
     .timer_c = 0,
     .rcv_a = 0,
     .rcv_b = 0,
-    .rcv_b = 0,
+    .rcv_c = 0,
 };
 
 void SciQueueInit(SCI_MODE mod,uint8_t bType)
@@ -213,15 +215,14 @@ uint8_t sUartWrite(SCI_MODE mod,uint8_t *pstart,uint16_t wLength)
         return(cSciTxBusy);
     }
 
-    DINT;
+    //DINT;
     psci->pbTx = pstart;
     psci->wTxLength = wLength;
     psci->bTxStatus = cSciTxBusy;
-
-    sSciTxData(mod,*(psci->pbTx));
-    (psci->pbTx)++;
+		(psci->pbTx)++;
     (psci->wTxLength)--;
-    EINT;
+    sSciTxData(mod,*(psci->pbTx-1));
+    //EINT;
 
     return(cSciTxRdy);
 }
@@ -243,7 +244,7 @@ uint8_t sUartWriteBinary(SCI_MODE mod,uint16_t *pstart,uint16_t wLength)
         return(cSciTxBusy);
     }
 
-    DINT;
+    //DINT;
     u8BinaryMode = 1;
     psci->pwTx = pstart;
     psci->wTxLength = wLength;
@@ -252,7 +253,7 @@ uint8_t sUartWriteBinary(SCI_MODE mod,uint16_t *pstart,uint16_t wLength)
     dataSplit(*(psci->pwTx));
     u8SendHighHalfByte = 1;
     sSciTxData(mod,u8Word_H);
-    EINT;
+    //EINT;
     return(cSciTxRdy);
 }
 
@@ -340,6 +341,67 @@ void check_sciTurntoRCV(void)
             m485_RX3_EN();
         }
     }
+}
+
+
+uint8_t enMasterTXQueue(uint8_t *pdata,uint16_t Size)
+{
+    uint16_t *ptail = &Uart2TxQueue.tail;
+    uint16_t *plength = &Uart2TxQueue.length;
+    DATA_BUFF *plist = Uart2TxQueue.data;
+    uint8_t *pbuff = plist[*ptail].buff;
+
+    if (*plength == QUEUE_DEPTH)
+    {
+        return 0;
+    }
+
+    plist[*ptail].size = Size;
+
+    memcpy(pbuff,pdata,Size);
+
+    (*plength)++;
+
+    if ((*ptail) < (QUEUE_DEPTH - 1))
+    {
+        (*ptail)++;
+    }
+    else
+    {
+        *ptail = 0;
+    }
+
+    return 1;
+}
+
+
+uint8_t deMasrerTXQueue(uint8_t *pdata,uint16_t *pSize)
+{
+    uint16_t *phead = &Uart2TxQueue.head;
+    uint16_t *plength = &Uart2TxQueue.length;
+    DATA_BUFF *plist = Uart2TxQueue.data;
+    uint8_t *pbuff = plist[*phead].buff;
+
+    if (*plength == 0)
+    {
+        return 0;
+    }
+
+    *pSize = plist[*phead].size;
+    memcpy(pdata, pbuff, *pSize);
+
+    (*plength)--;
+
+    if (*phead < QUEUE_DEPTH - 1)
+    {
+        (*phead)++;
+    }
+    else
+    {
+        *phead = 0;
+    }
+
+    return 1;
 }
 
 

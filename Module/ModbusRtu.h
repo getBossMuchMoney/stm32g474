@@ -8,12 +8,11 @@
 #ifndef MODULE_MODBUSRTU_H_
 #define MODULE_MODBUSRTU_H_
 
-#include "F28x_Project.h"
 #include "stdlib.h"
 #include "UartFunction.h"
 
-#define MOD_STA_SIZE sizeof(MOD_STA)
-#define MOD_SET_SIZE sizeof(MOD_SET)
+#define MOD_STA_SIZE (sizeof(MOD_STA)>>1)
+#define MOD_SET_SIZE (sizeof(MOD_SET)>>1)
 
 typedef enum
 {
@@ -199,7 +198,12 @@ typedef struct
 
     U_ModErrcode u32_ErrCode;
     U_u32 u32_Version;
-    U_u32 u32_Resv32[9];
+    uint16_t u16_MicroArcCnt;
+		uint16_t u16_MicroArcRate;
+		uint16_t u16_HardArcCnt;
+		uint16_t u16_HardArcRate;
+		uint16_t u16_IoutAct;
+		uint16_t u16_VoutAct;
 
 } MOD_STA;
 
@@ -280,7 +284,12 @@ typedef struct
     U_i32 i32_CtrlK18;
     U_i32 i32_CtrlK19;
     U_i32 i32_CtrlK20;
-
+		uint16_t u16_MicroArcDu;
+		uint16_t u16_MicroArcPauseTime;
+		uint16_t u16_HardArcIm;
+		uint16_t u16_HardArcPauseTime;
+		uint16_t u16_HardArcIx;
+		uint16_t u16_HardArcUx;
 } MOD_SET;
 
 
@@ -303,6 +312,7 @@ extern uint16_t device_addr;
 extern U_MOD_STA uModSta;
 extern U_MOD_SET uModSet;
 extern uint8_t u8DeviceStationNum;
+extern uint8_t UartTxbuff[SCI_NUM][300];
 
 void Modbus_Slaver_Respond(ModbusOpt *pOpt);
 void Modbus_Master_Ask(ModbusOpt *pOpt);
@@ -318,7 +328,7 @@ void sModbusInit(void);
 
 MDB_ErrCode write_REG(uint16_t addr, uint16_t reg_num, uint8_t *pdata);
 
-unsigned int CRC16(unsigned int * puchMsg,unsigned int usDataLen);
+uint16_t CRC16(uint8_t * puchMsg,uint16_t usDataLen);
 
 
 #endif /* MODULE_MODBUSRTU_H_ */

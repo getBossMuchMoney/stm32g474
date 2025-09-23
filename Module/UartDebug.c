@@ -11,7 +11,6 @@ Copyright:
 #include "RTOS_APP.h"
 #include "RTOS_Define.h"
 #include "UartDebug.h"
-#include "Gpio_User.h"
 
 #ifdef cDebugUartEn
 int16_t Gui_wSampleLength;
@@ -28,8 +27,8 @@ int16_t i16_TriggerLog,Gui_wLogStatus;
 
 
 //float value
-float *f32_GraphIdTab[50] = {
-	0,
+float *f32_GraphIdTab[50] = {0
+	/*0,
 	&stSampleCal.f32_PFC_I_R1, &stSampleCal.f32_PFC_I_R2, &stSampleCal.f32_PFC_I_S1, &stSampleCal.f32_PFC_I_S2, //4
 	&stSampleCal.f32_PFC_I_T1, &stSampleCal.f32_PFC_I_T2, &stSampleCal.f32_Grid_I_R, &stSampleCal.f32_Grid_I_S, //8
 	&stParkGridVolt.f32_Dr, &stSampleCal.f32_Grid_V_RS, &stSampleCal.f32_Grid_V_ST, &stSampleCal.f32_Grid_V_TR, //12
@@ -41,19 +40,19 @@ float *f32_GraphIdTab[50] = {
 	&stDcPwmCmpr.f32_PhaseShift1,     &stDcPwmCmpr.f32_PhaseShift3,      &stCtrlPiQr2.f32_Ref,      &stCtrlPiQr2.f32_Fbk,     //36
 	&stCtrlPiDr1.f32_Ref,     &stCtrlPiDr1.f32_Fbk,       &stCtrlPiVout.f32_Ref,      &stCtrlPiVout.f32_Fbk,     //40
     &stCtrlPiVout.f32_Uo,     &stCtrlPiDr2.f32_Ref,       &stDqPll.f32_SinGraph,      &stCtrlPiDr2.f32_Fbk,     //44
-    &stCtrlPiQr1.f32_Ref,     &stCtrlPiPll.f32_Uo,       &f32_PfcBusRefCmd,          &stCtrlPiQr1.f32_Fbk,      //48
+    &stCtrlPiQr1.f32_Ref,     &stCtrlPiPll.f32_Uo,       &f32_PfcBusRefCmd,          &stCtrlPiQr1.f32_Fbk,      //48*/
 };
 
 //Fix point value
-int16_t *i16_GraphIdTab[50] = {
-   0,
+int16_t *i16_GraphIdTab[50] = {0
+   /*0,
    &stAdcSample.i16_Pfc_I_R1, &stAdcSample.i16_Pfc_I_R2, &stAdcSample.i16_Pfc_I_S1, &stAdcSample.i16_Pfc_I_S2,    //4
    &stAdcSample.i16_Pfc_I_T1, &stAdcSample.i16_Pfc_I_T2, &stAdcSample.i16_Grid_I_R, &stAdcSample.i16_Grid_I_S,    //8
    &stAdcSample.i16_Grid_I_T, &stAdcSample.i16_Grid_V_RS, &stAdcSample.i16_Grid_V_ST,  &stAdcSample.i16_Grid_V_TR,//12
    &stAdcSample.i16_Bus_V,    &stAdcSample.i16_NBus_V,    &stSampleCla.i16_Output_I_Small,    &stSampleCla.i16_Output_V2,//16
    &stSampleCla.i16_Output_I, &stSampleCla.i16_Output_V,  (int16_t *)&stPwmCmpr1.u16_PwmCmpr1,    (int16_t *)&stPwmCmpr1.u16_PwmCmpr2,  //20
    (int16_t *)&stPwmCmpr1.u16_PwmCmpr3, (int16_t *)&stDcPwmCmpr.u16_PeriodCnt1, (int16_t *)&stDcPwmCmpr.u16_PeriodCnt2, //23
-   (int16_t *)&stDcPwmCmpr.u16_WinnerFlag1, (int16_t *)&stDcPwmCmpr.u16_WinnerFlag2,
+   (int16_t *)&stDcPwmCmpr.u16_WinnerFlag1, (int16_t *)&stDcPwmCmpr.u16_WinnerFlag2,*/
 };
 #endif
 
@@ -1783,26 +1782,29 @@ uint8_t sQDataOut(QUEUE *pq,void *pdata)
 /******************************************************************************/
 /*tx a byte and enable tx interrupt                                           */
 /******************************************************************************/
-void    sSciTxData0(uint8_t bData)
+void  sSciTxData0(uint8_t bData)
 {
-    //LL_USART_ClearFlag_TC(USART2);
+	  mSciATxData(bData);
+    LL_USART_ClearFlag_TC(USART1);
     m485_TX1_EN();
-    mSciAEnableTxInt();
-    mSciATxData(bData);
+    SCIA_TXINT_EN();
+    
 }
 
-void    sSciTxData1(uint8_t bData)
+void  sSciTxData1(uint8_t bData)
 {
+	  mSciBTxData(bData);
+	  LL_USART_ClearFlag_TC(USART2);
     m485_TX2_EN();
-    mSciBEnableTxInt();
-    mSciBTxData(bData);
+    SCIB_TXINT_EN();  
 }
 
-void    sSciTxData2(uint8_t bData)
+void  sSciTxData2(uint8_t bData)
 {
+	  mSciCTxData(bData);
+	  LL_USART_ClearFlag_TC(USART3);
     m485_TX3_EN();
-    mSciCEnableTxInt();
-    mSciCTxData(bData);
+    SCIC_TXINT_EN();   
 }
 
 

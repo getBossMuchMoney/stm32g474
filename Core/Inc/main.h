@@ -39,6 +39,7 @@ extern "C" {
 #include "stm32g4xx_ll_utils.h"
 #include "stm32g4xx_ll_pwr.h"
 #include "stm32g4xx_ll_dma.h"
+#include "stm32g4xx_ll_tim.h"
 #include "stm32g4xx_ll_usart.h"
 #include "stm32g4xx_ll_gpio.h"
 
@@ -74,6 +75,8 @@ void Error_Handler(void);
 #define UART2_CTRL_GPIO_Port GPIOA
 #define UART1_CTRL_Pin LL_GPIO_PIN_11
 #define UART1_CTRL_GPIO_Port GPIOA
+#define RUN_LED_Pin LL_GPIO_PIN_12
+#define RUN_LED_GPIO_Port GPIOC
 
 /* USER CODE BEGIN Private defines */
 

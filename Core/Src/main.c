@@ -19,13 +19,20 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "adc.h"
+#include "tim.h"
 #include "usart.h"
 #include "gpio.h"
 #include "fmc.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "RTOS_APP.h"
+#include "RTOS_Define.h"
+#include "UartFunction.h"
+#include "UartTask.h"
+#include "UartDebug.h"
+#include "DataProcTask.h"
+#include "ModbusRtu.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -53,6 +60,9 @@
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
 
+void sTestTask(void);
+void sDataInit(void);
+void sEnableInt(void);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -93,8 +103,15 @@ int main(void)
   MX_USART2_UART_Init();
   MX_FMC_Init();
   MX_ADC2_Init();
+  MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
-
+  sDataInit();
+	sRTOSInit();
+	sRTOSTaskCreate(sSciTask,cPrioUart,c20ms,10);
+	sRTOSTaskCreate(sDataProcTask,cPrioDataProc,c20ms,11);
+	sRTOSTaskCreate(sTestTask,cPrioTest,c500ms,11);
+	sRTOSTaskStart();	
+  sEnableInt();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -104,6 +121,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+		(*Task_Struct_Table[sRTOSFindHighPrioRdyTask()].pTaskFuncAddr)();
   }
   /* USER CODE END 3 */
 }
@@ -157,6 +175,25 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
+void sTestTask(void)	
+{
+	LL_GPIO_TogglePin(RUN_LED_GPIO_Port,RUN_LED_Pin);
+}
+
+void sDataInit(void)
+{
+	SciQueueInit(SCIA,0);
+	SciQueueInit(SCIB,0);
+  sModbusInit();
+}
+
+void sEnableInt(void)
+{
+	LL_TIM_EnableIT_UPDATE(TIM2);
+  LL_TIM_EnableCounter(TIM2);
+	mSciAEnableRxInt();
+	mSciBEnableRxInt();
+}
 
 /* USER CODE END 4 */
 

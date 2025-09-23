@@ -8,14 +8,13 @@
 #define MODULE_UARTFUNCTION_H_
 
 #include "App.h"
-#include "F28x_Project.h"
-#include "hw_types.h"
+#include "UartDebug.h"
 
 #define SCI_BUFF_SIZE       300
 
 #define SCI_NUM             3
-#define SCI_RCV_TIMEOUT     5
-#define AFTER_TX_FINISH_CNT 18
+#define SCI_RCV_TIMEOUT     4
+#define AFTER_TX_FINISH_CNT 2
 
 
 #define cUartTaskTimerEvt     0
@@ -23,6 +22,7 @@
 #define cUartTaskScibEvt      2
 #define cUartTaskScicEvt      3
 
+#define QUEUE_DEPTH  10
 
 typedef struct
 {
@@ -50,6 +50,22 @@ typedef enum
     SCIC,
 } SCI_MODE;
 
+
+typedef struct
+{
+    uint16_t size;
+    uint8_t  buff[50];
+} DATA_BUFF;
+
+typedef struct
+{
+    uint16_t head;
+    uint16_t tail;
+    uint16_t length;
+    DATA_BUFF data[QUEUE_DEPTH];
+}TX_QUEUE;
+
+
 void set_sciTim(SCI_MODE mod);
 void sUartRxISR(SCI_MODE mod);
 void sUartTxISR(SCI_MODE mod);
@@ -63,9 +79,11 @@ void sUartQ3Com(uint8_t *pdata);
 void check_sciTurntoRCV(void);
 
 extern SCI_TIM sci_tim;
+extern SciStruct   UartList[SCI_NUM];
 
 void sci_tim_check(SCI_MODE mod);
 void get_scidata(SCI_MODE mod, uint8_t *pdata, uint16_t *psize);
-
+uint8_t enMasterTXQueue(uint8_t *pdata,uint16_t Size);
+uint8_t deMasrerTXQueue(uint8_t *pdata,uint16_t *pSize);
 
 #endif /* MODULE_UARTFUNCTION_H_ */

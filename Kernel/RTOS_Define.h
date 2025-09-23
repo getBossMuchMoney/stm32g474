@@ -56,6 +56,7 @@
 #define	  c20ms				20
 #define	  c50ms				50
 #define   c100ms			100
+#define	  c500ms			500
 #define   c1sec				1000
 
 //The Task Block Define

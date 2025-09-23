@@ -8,6 +8,8 @@
 #ifndef APP_UARTTASK_H_
 #define APP_UARTTASK_H_
 
+#include "App.h"
+
 
 
 void sSciTask(void);
